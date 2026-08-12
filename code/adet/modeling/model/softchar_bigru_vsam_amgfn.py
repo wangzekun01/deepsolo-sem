@@ -112,7 +112,7 @@ class SoftCharBiGRUVSAMAMGFN(nn.Module):
                 nn.Dropout(dropout),
                 nn.Linear(hidden_dim, hidden_dim),
             )
-            # Preserve the original conservative AMGFN initialization.
+            # Use a conservative AMGFN gate start.
             nn.init.constant_(self.gate_mlp[-1].weight, 0.0)
             nn.init.constant_(self.gate_mlp[-1].bias, -2.0)
             if self.condition_on_entropy:

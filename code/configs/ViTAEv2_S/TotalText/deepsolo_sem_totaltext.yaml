@@ -21,4 +21,4 @@ SOLVER:
 TEST:
   EVAL_PERIOD: 1000
 
-OUTPUT_DIR: "output/vitaev2_s/150k_tt_mlt_13_15_textocr/finetune/totaltext"
+OUTPUT_DIR: "outputs/totaltext"

@@ -1,4 +1,4 @@
-_BASE_: "../code/configs/ViTAEv2_S/TotalText/finetune_150k_tt_mlt_13_15_textocr.yaml"
+_BASE_: "../code/configs/ViTAEv2_S/TotalText/deepsolo_sem_totaltext.yaml"
 
 SEED: 20260723
 

@@ -1,4 +1,4 @@
-_BASE_: "../code/configs/R_50/CTW1500/finetune_96voc_50maxlen.yaml"
+_BASE_: "../code/configs/R_50/CTW1500/deepsolo_sem_ctw1500.yaml"
 
 SEED: 20260723
 

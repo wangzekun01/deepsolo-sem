@@ -31,7 +31,6 @@ SOLVER:
 
 TEST:
   EVAL_PERIOD: 500
-  # 1 - Generic, 2 - Weak, 3 - Strong (for icdar2015)
   LEXICON_TYPE: 3
 
-OUTPUT_DIR: "output/vitaev2_s/150k_tt_mlt_13_15_textocr/finetune/ic15"
+OUTPUT_DIR: "outputs/icdar2015"
