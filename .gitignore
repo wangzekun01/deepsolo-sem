@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+outputs/
+weights/
+code/datasets
+*.pth
+*.pt
+*.zip

@@ -1,0 +1,27 @@
+{
+  "release": "DeepSolo-Sem_reproducibility_20260812",
+  "method": "BiGRU-based VSAM plus entropy-conditioned AMGFN",
+  "semantic_ctc_weight": 0.05,
+  "training_budgets": {
+    "totaltext": 250,
+    "icdar2015": 1000,
+    "ctw1500": 3000
+  },
+  "evaluation_protocol": {
+    "totaltext": ["none", "full"],
+    "icdar2015": ["strong", "weak", "generic", "none"],
+    "ctw1500": ["none", "full"],
+    "ctw1500_word_spotting": false
+  },
+  "source_sha256": {
+    "code/adet/modeling/model/detection_transformer.py": "fb631b8af2a80fce93ebfd77e667781713f3c701d728eae93a2353252a58398b",
+    "code/adet/modeling/model/softchar_bigru_vsam_amgfn.py": "8c83513173f1d8e1c7c55c4d9fedcf2b6a9cb513c2a2fe69237c2b4e26de190b",
+    "code/adet/modeling/model/losses.py": "d48c78b3473a50488900a621b497afdec8ee36df2779388de86f526c939cd2b0",
+    "code/adet/modeling/text_spotter.py": "3895860c809a3e3f33e3ee0b3910d56c10760a69cebb12e49f71ec69b05243e7",
+    "code/tools/train_net.py": "2b1e4a145a269765a38f3a4ee6de32df7c1ad348e1a6035f9406ee97c14ba875",
+    "configs/totaltext.yaml": "5a33f3613cf7bff94a611e2393aaeeada1b8ecdda463370508b757a93fb2e236",
+    "configs/icdar2015.yaml": "4e74c378855dc7dfa202dbe62b4a55792a8b7f09b13624eb561ba6e87dcf0ba2",
+    "configs/ctw1500.yaml": "450da0088d87b3cdb0526ff91d59d938b6fa9be7a1c20f4498f1026c50c9b1c7",
+    "evaluation/evaluate.py": "0fefad52e2b76b60042ae3738a2413aa809a79cde8405e23c7a2b84106e02865"
+  }
+}
