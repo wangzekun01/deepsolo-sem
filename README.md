@@ -12,10 +12,8 @@ The semantic branch converts the detached visual character posterior to continuo
 | --- | --- |
 | `code/` | Minimal DeepSolo/AdelaiDet snapshot and the final BiGRU-based VSAM + AMGFN implementation. |
 | `configs/` | One final-method configuration per benchmark. |
-| `scripts/train_main.sh` | Distributed training entry point. |
-| `scripts/submit_train.sbatch` | Eight-GPU Slurm example. |
 | `evaluation/` | Prediction formatting, lexicon handling, and official-evaluator wrapper. |
-| `models/MODEL_ZOO.md` | Required official and BiGRU initialization artifacts, checksums, and provenance. |
+| `models/MODEL_ZOO.md` | Released main evaluation checkpoints and evaluation commands. |
 | `environment/` | Tested Linux environment specification. |
 
 ## Main evaluation checkpoints
@@ -26,7 +24,9 @@ The Baidu Netdisk access code is `5g65`.
 
 ## Scope and expected data
 
-This repository does not redistribute benchmark images, annotations, or TextOCR records.  Obtain them under their original licences, then point the package to the following DeepSolo-style dataset root:
+This repository does not redistribute benchmark images or annotations. Obtain
+them under their original licences, then point the package to the following
+DeepSolo-style dataset root:
 
 ```text
 <DEEPSOLO_SEM_DATASETS>/
@@ -35,7 +35,9 @@ This repository does not redistribute benchmark images, annotations, or TextOCR 
 └── ctw1500/{train_images,test_images,...}
 ```
 
-The package uses the manuscript's train/test splits: Total-Text 1,255/300, ICDAR 2015 1,000/500, and CTW1500 1,000/500.  `scripts/train_main.sh` checks these image counts before launching.
+The released checkpoints are evaluated on the manuscript's corresponding test
+splits: Total-Text (300 images), ICDAR 2015 (500 images), and CTW1500 (500
+images).
 
 ## Environment
 
@@ -46,48 +48,41 @@ pip install -r code/requirements.txt
 pip install -e code
 ```
 
-## Final-method reproducibility
+## Checkpoint evaluation
 
-1. Put the three frozen BiGRU context initializations listed in `models/MODEL_ZOO.md` under a directory such as `weights/`.
-2. Set the package, data, initialization, and reference-evaluator locations:
+1. Download and extract the three released checkpoints listed in
+   `models/MODEL_ZOO.md`.
+2. Set the package, data, and reference-evaluator locations:
 
 ```bash
 export DEEPSOLO_SEM_ROOT=$PWD
 export DEEPSOLO_SEM_DATASETS=/path/to/DeepSolo/datasets
-export DEEPSOLO_SEM_INIT_DIR=/path/to/weights
 export DEEPSOLO_SEM_BRIDGE_ROOT=/path/to/Bridging-Text-Spotting
+ln -s "$DEEPSOLO_SEM_DATASETS" "$DEEPSOLO_SEM_ROOT/code/datasets"
 ```
 
-3. Verify that the frozen initialization, final-only configuration, and dataset tree are consistent:
+3. Generate predictions by passing the released checkpoint directly to the
+   dataset-specific configuration. For example, on Total-Text:
 
 ```bash
-python scripts/verify_release.py --dataset totaltext --init "$DEEPSOLO_SEM_INIT_DIR/totaltext_b2_context_init.pth"
+cd "$DEEPSOLO_SEM_ROOT/code"
+python tools/train_net.py --num-gpus 1 --eval-only \
+  --config-file ../configs/totaltext.yaml \
+  MODEL.WEIGHTS /path/to/deepsolo_sem_totaltext_iter250.pth \
+  OUTPUT_DIR ../outputs/totaltext
 ```
 
-4. Run one complete training trajectory (the default seed is `20260723`):
-
-```bash
-bash scripts/train_main.sh totaltext 20260723
-bash scripts/train_main.sh icdar2015 20260723
-bash scripts/train_main.sh ctw1500 20260723
-```
-
-The release uses the manuscript's selected iteration budgets: 250 for Total-Text, 1,000 for ICDAR 2015, and 3,000 for CTW1500.  The scripts use AMP and accept `DEEPSOLO_SEM_GPUS` (default: 8).  A Slurm cluster can use `sbatch scripts/submit_train.sbatch <dataset> <seed>`.
-
-5. Evaluate the exported `inference/text_results.json` with the same dataset-specific reference protocol:
+4. Evaluate the exported `inference/text_results.json` with the
+   dataset-specific reference protocol:
 
 ```bash
 python evaluation/evaluate.py --dataset totaltext \
-  --prediction-json outputs/totaltext/seed_20260723/inference/text_results.json \
-  --output-dir outputs/totaltext/seed_20260723/official_eval \
+  --prediction-json outputs/totaltext/inference/text_results.json \
+  --output-dir outputs/totaltext/official_eval \
   --bridge-root "$DEEPSOLO_SEM_BRIDGE_ROOT"
 ```
 
 The evaluator reports `None`/`Full` for Total-Text, `Strong`/`Weak`/`Generic`/`None` for ICDAR 2015, and `None`/`Full` for CTW1500.  CTW1500 is evaluated with `word_spotting=False`, which is the manuscript protocol.
-
-## Reproduction expectations
-
-The original reported aggregates are multi-seed results.  Distributed CUDA training is stochastic; a fresh run should be assessed against the reported multi-seed mean and standard deviation rather than expected to reproduce every decimal from a historical run.  For an exact reported checkpoint evaluation, use the released final checkpoint and its corresponding prediction file when these artifacts are deposited.
 
 ## Upstream code and data
 

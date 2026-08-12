@@ -1,7 +1,7 @@
 _BASE_: "../Base_det.yaml"
 
 MODEL:
-  WEIGHTS: "output/R50/ctw1500/pretrain_150k-tt-mlt-ic13-15_maxlen50_96voc/model_final.pth"
+  WEIGHTS: ""
   TRANSFORMER:
     VOC_SIZE: 96
     NUM_POINTS: 50

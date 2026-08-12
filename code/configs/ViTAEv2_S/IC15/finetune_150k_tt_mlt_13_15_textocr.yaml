@@ -1,7 +1,7 @@
 _BASE_: "../Base_det.yaml"
 
 MODEL:
-  WEIGHTS: "output/vitaev2_s/150k_tt_mlt_13_15_textocr/pretrain/model_final.pth"
+  WEIGHTS: ""
   ViTAEv2:
     DROP_PATH_RATE: 0.2
   TRANSFORMER:

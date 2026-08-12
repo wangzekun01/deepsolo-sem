@@ -3,6 +3,7 @@ _BASE_: "../code/configs/ViTAEv2_S/IC15/finetune_150k_tt_mlt_13_15_textocr.yaml"
 SEED: 20260723
 
 MODEL:
+  WEIGHTS: ""
   DEEPSOLO_SEM:
     ENABLED: True
     MODE: "softchar_bigru_vsam_amgfn"

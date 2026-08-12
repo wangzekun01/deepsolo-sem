@@ -3,6 +3,7 @@ _BASE_: "../code/configs/R_50/CTW1500/finetune_96voc_50maxlen.yaml"
 SEED: 20260723
 
 MODEL:
+  WEIGHTS: ""
   DEEPSOLO_SEM:
     ENABLED: True
     MODE: "softchar_bigru_vsam_amgfn"
