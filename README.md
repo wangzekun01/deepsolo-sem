@@ -6,8 +6,6 @@ This release contains the code path for the manuscript's final **DeepSolo-Sem** 
 
 The semantic branch converts the detached visual character posterior to continuous expected character embeddings, encodes them with a frozen two-layer BiGRU, projects the resulting context to the visual feature space, and fuses it through AMGFN.  The only additional training loss in this release is the semantic CTC term with `LAMBDA_SEM=0.05`.
 
-This package deliberately excludes experimental routers, alternative language models, SCR, post-processing modules, ablation launchers, diagnostic exports, saved predictions, and historical result folders.  It is therefore a compact code release for reproducing the submitted main method, not an archive of development experiments.
-
 ## What is included
 
 | Path | Purpose |

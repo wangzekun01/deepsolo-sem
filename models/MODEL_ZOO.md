@@ -37,4 +37,4 @@ The merged initializations originate from the official DeepSolo checkpoints:
 - ICDAR 2015: `ic15_vitaev2-s_finetune_synth-tt-mlt-13-15-textocr.pth`;
 - CTW1500: the official ResNet-50 CTW1500 initialization used by the published DeepSolo configuration.
 
-Obtain the official weights from the original DeepSolo project under its terms.  Do not substitute a different backbone, language model, router, or post-processing module for the submitted-method reproduction.
+Obtain the official weights from the original DeepSolo project under its terms.  Use the dataset-specific configuration and initialization listed above.
