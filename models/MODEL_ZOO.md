@@ -27,7 +27,7 @@ python code/tools/pretrain_softchar_denoiser.py \
   --steps 5000 --seed 20260719
 ```
 
-For CTW1500 use `--num-classes 97 --blank-index 96 --sequence-length 50`.  The script writes `official_plus_softchar_text_denoiser.pth`; rename it to the corresponding filename in the table only after confirming its SHA-256 against the released artifact.  A future public checkpoint deposit should distribute the three immutable merged initialization files and the final seed checkpoints alongside this code.
+For CTW1500 use `--num-classes 97 --blank-index 96 --sequence-length 50`.  The script writes `official_plus_softchar_text_denoiser.pth`; rename it to the corresponding filename in the table only after confirming its SHA-256 against the released artifact.  The released main evaluation checkpoints are linked from the README.
 
 ## Official source checkpoints
 

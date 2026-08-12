@@ -18,9 +18,15 @@ The semantic branch converts the detached visual character posterior to continuo
 | `models/MODEL_ZOO.md` | Required official and BiGRU initialization artifacts, checksums, and provenance. |
 | `environment/` | Tested Linux environment specification. |
 
+## Main evaluation checkpoints
+
+The three main evaluation checkpoints are available as
+[DeepSolo-Sem_main_checkpoints.tar](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65).
+The Baidu Netdisk access code is `5g65`.
+
 ## Scope and expected data
 
-The release does not redistribute benchmark images, annotations, TextOCR records, or model weights.  Obtain them under their original licences, then point the package to the following DeepSolo-style dataset root:
+This repository does not redistribute benchmark images, annotations, or TextOCR records.  Obtain them under their original licences, then point the package to the following DeepSolo-style dataset root:
 
 ```text
 <DEEPSOLO_SEM_DATASETS>/
