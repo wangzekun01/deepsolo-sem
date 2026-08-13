@@ -1,78 +1,74 @@
-# DeepSolo-Sem reproducibility package
+# DeepSolo-Sem: Lightweight Semantic Context for Scene Text Spotting
 
-This release contains the code path for the manuscript's final **DeepSolo-Sem** model only:
+This repository provides the implementation of **DeepSolo-Sem**, a semantic
+extension of DeepSolo for end-to-end scene text spotting. It augments the
+original visual pathway with a BiGRU-based VSAM semantic branch and an
+entropy-conditioned AMGFN fusion module.
 
-> the original DeepSolo visual pathway + a BiGRU-based VSAM semantic branch + entropy-conditioned AMGFN fusion.
+## Installation
 
-The semantic branch converts the detached visual character posterior to continuous expected character embeddings, encodes them with a frozen two-layer BiGRU, projects the resulting context to the visual feature space, and fuses it through AMGFN.  The only additional training loss in this release is the semantic CTC term with `LAMBDA_SEM=0.05`.
+**Python 3.8.20 + PyTorch 1.9.0 + CUDA 11.1 + Detectron2 0.6**
 
-## What is included
+```bash
+git clone https://github.com/wangzekun01/deepsolo-sem.git
+cd deepsolo-sem
 
-| Path | Purpose |
-| --- | --- |
-| `code/` | Minimal DeepSolo/AdelaiDet snapshot and the final BiGRU-based VSAM + AMGFN implementation. |
-| `configs/` | One final-method configuration per benchmark. |
-| `evaluation/` | Prediction formatting, lexicon handling, and official-evaluator wrapper. |
-| `models/MODEL_ZOO.md` | Released evaluation checkpoints and training initializations. |
-| `environment/` | Tested Linux environment specification. |
-| `scripts/` | Corpus preparation, BiGRU pre-training, and downstream training entry points. |
+conda create -n deepsolo-sem python=3.8 -y
+conda activate deepsolo-sem
 
-## Main evaluation checkpoints
+pip install torch==1.9.0+cu111 torchvision==0.10.0+cu111 \
+  -f https://download.pytorch.org/whl/torch_stable.html
+pip install detectron2==0.6+cu111 -f \
+  https://dl.fbaipublicfiles.com/detectron2/wheels/cu111/torch1.9/index.html
+pip install -r code/requirements.txt
+pip install -e code
+```
 
-The three main evaluation checkpoints are available as
-[DeepSolo-Sem_main_checkpoints.tar](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65).
-The Baidu Netdisk access code is `5g65`.
+The tested environment is documented in [`environment/README.md`](environment/README.md).
 
-## Training initializations
+## Model Weights
 
-The training archive,
-[DeepSolo-Sem_training_initializations.tar](https://pan.baidu.com/s/1EUjCY9d37xucsqi--S6qNw?pwd=8ewi),
-contains one merged dataset-specific initialization for Total-Text, ICDAR 2015,
-and CTW1500, plus standalone 38-class and 97-class BiGRU context states. The
-Baidu Netdisk access code is `8ewi`. File names and roles are listed in
-`models/MODEL_ZOO.md`.
+### DeepSolo-Sem checkpoints
 
-## Scope and expected data
+| Dataset | Configuration | Checkpoint | Download |
+| --- | --- | --- | --- |
+| Total-Text | `configs/totaltext.yaml` | `deepsolo_sem_totaltext_iter250.pth` | [Main checkpoints](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65) |
+| ICDAR 2015 | `configs/icdar2015.yaml` | `deepsolo_sem_icdar2015_iter1000.pth` | [Main checkpoints](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65) |
+| CTW1500 | `configs/ctw1500.yaml` | `deepsolo_sem_ctw1500_iter3000.pth` | [Main checkpoints](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65) |
 
-This repository does not redistribute benchmark images or annotations. Obtain
-them under their original licences, then point the package to the following
-DeepSolo-style dataset root:
+The access code for `DeepSolo-Sem_main_checkpoints.tar` is `5g65`.
+
+### Training initializations
+
+The dataset-specific training initializations and standalone BiGRU states are
+available in [DeepSolo-Sem_training_initializations.tar](https://pan.baidu.com/s/1EUjCY9d37xucsqi--S6qNw?pwd=8ewi).
+The access code is `8ewi`. See [`models/MODEL_ZOO.md`](models/MODEL_ZOO.md) for
+the archive contents.
+
+## Datasets
+
+Download the benchmark images and annotations under their original licences.
+The expected layout follows the DeepSolo data convention:
 
 ```text
-<DEEPSOLO_SEM_DATASETS>/
+${DEEPSOLO_SEM_DATASETS}/
 ├── totaltext/{train_images,test_images,...}
 ├── ic15/{train_images,test_images,...}
 └── ctw1500/{train_images,test_images,...}
 ```
 
-The released checkpoints are evaluated on the manuscript's corresponding test
-splits: Total-Text (300 images), ICDAR 2015 (500 images), and CTW1500 (500
-images).
-
-## Environment
-
-The release was tested on Linux with Python 3.8.20, PyTorch 1.9.0+cu111, torchvision 0.10.0+cu111, and Detectron2 0.6.  Start with `environment/README.md`; build and install the local package from the release root:
-
-```bash
-pip install -r code/requirements.txt
-pip install -e code
-```
-
-## Checkpoint evaluation
-
-1. Download and extract the three released checkpoints listed in
-   `models/MODEL_ZOO.md`.
-2. Set the package, data, and reference-evaluator locations:
+Set the dataset location once before training or evaluation:
 
 ```bash
 export DEEPSOLO_SEM_ROOT=$PWD
 export DEEPSOLO_SEM_DATASETS=/path/to/DeepSolo/datasets
-export DEEPSOLO_SEM_BRIDGE_ROOT=/path/to/Bridging-Text-Spotting
 ln -s "$DEEPSOLO_SEM_DATASETS" "$DEEPSOLO_SEM_ROOT/code/datasets"
 ```
 
-3. Generate predictions by passing the released checkpoint directly to the
-   dataset-specific configuration. For example, on Total-Text:
+## Evaluation
+
+Run the released model with the dataset-specific configuration. For example,
+evaluate Total-Text as follows:
 
 ```bash
 cd "$DEEPSOLO_SEM_ROOT/code"
@@ -82,24 +78,25 @@ python tools/train_net.py --num-gpus 1 --eval-only \
   OUTPUT_DIR ../outputs/totaltext
 ```
 
-4. Evaluate the exported `inference/text_results.json` with the
-   dataset-specific reference protocol:
+For reference evaluation, set the local evaluator path and run:
 
 ```bash
+cd "$DEEPSOLO_SEM_ROOT"
+export DEEPSOLO_SEM_BRIDGE_ROOT=/path/to/Bridging-Text-Spotting
+
 python evaluation/evaluate.py --dataset totaltext \
   --prediction-json outputs/totaltext/inference/text_results.json \
   --output-dir outputs/totaltext/official_eval \
   --bridge-root "$DEEPSOLO_SEM_BRIDGE_ROOT"
 ```
 
-The evaluator reports `None`/`Full` for Total-Text, `Strong`/`Weak`/`Generic`/`None` for ICDAR 2015, and `None`/`Full` for CTW1500.
+The evaluator reports None/Full for Total-Text and CTW1500, and
+Strong/Weak/Generic/None for ICDAR 2015.
 
 ## Training
 
-The released configurations encode the manuscript settings: the final
-iteration budgets, mixed-precision training, the frozen BiGRU context encoder,
-and `LAMBDA_SEM=0.05`. Set the data root as above, extract
-`DeepSolo-Sem_training_initializations.tar`, and run, for example:
+Extract `DeepSolo-Sem_training_initializations.tar`, then train the released
+method using the corresponding initialization. For example:
 
 ```bash
 bash scripts/train_main.sh \
@@ -109,14 +106,14 @@ bash scripts/train_main.sh \
   --output-dir outputs/totaltext/run_1
 ```
 
-Replace `totaltext` and the initialization path with `icdar2015` or `ctw1500`
-as appropriate. The final checkpoint is written to `model_final.pth`.
+Replace `totaltext` with `icdar2015` or `ctw1500` and use the matching
+`train_init_*.pth` file. The final checkpoint is saved as `model_final.pth`.
 
-The merged initialization already contains the frozen BiGRU state, so this
-additional step is not needed to train or evaluate the released method. To
-recreate a compatible 38-class BiGRU initialization from train-only,
-DeepSolo-format annotations, prepare a transcription corpus and pre-train it
-as follows:
+## BiGRU Pre-training
+
+The released training initializations already include the frozen BiGRU state.
+The following optional steps reproduce a compatible semantic encoder from
+train-only, DeepSolo-format annotations.
 
 ```bash
 python scripts/prepare_softchar_corpus.py \
@@ -132,12 +129,16 @@ bash scripts/pretrain_bigru.sh \
   --mask-ratio 0.35
 ```
 
-For a 97-class corpus, set `--num-classes 97 --blank-index 96
---sequence-length 50 --max-position 64` in the pre-training command and
-provide a matching CTW1500-format annotation file and initialization. The
-pre-training script uses the remaining manuscript settings by default and
-selects the validation-best BiGRU state.
+For CTW1500, use the 97-class vocabulary settings:
+`--num-classes 97 --blank-index 96 --sequence-length 50 --max-position 64`.
 
-## Upstream code and data
+## Acknowledgements
 
-The model builds on the DeepSolo/AdelaiDet codebase.  See `UPSTREAM_AND_LICENSES.md` before redistribution.  Cite DeepSolo, ViTAEv2, TextOCR, and the benchmark datasets in addition to this work.
+This project is built upon [DeepSolo](https://github.com/ViTAE-Transformer/DeepSolo)
+and AdelaiDet. Please cite the corresponding work and the benchmark datasets
+when using this repository.
+
+## License
+
+Please see [`UPSTREAM_AND_LICENSES.md`](UPSTREAM_AND_LICENSES.md) for the
+upstream code and data licences.
