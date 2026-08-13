@@ -1,5 +1,5 @@
 {
-  "release": "DeepSolo-Sem_reproducibility_20260812",
+  "release": "DeepSolo-Sem_reproducibility_20260813",
   "method": "BiGRU-based VSAM plus entropy-conditioned AMGFN",
   "semantic_ctc_weight": 0.05,
   "training_budgets": {
@@ -7,11 +7,21 @@
     "icdar2015": 1000,
     "ctw1500": 3000
   },
+  "training_release": {
+    "scripts": [
+      "scripts/prepare_softchar_corpus.py",
+      "scripts/pretrain_bigru.sh",
+      "scripts/train_main.sh",
+      "code/tools/pretrain_softchar_denoiser.py"
+    ],
+    "initialization_archive": "DeepSolo-Sem_training_initializations.tar",
+    "initialization_archive_sha256": "727afd889d3a1f74bfa1ff5e3d018fde2919d6d79cb08086db04529f8bb268c6",
+    "bigru_pretraining_mask_ratio": 0.35
+  },
   "evaluation_protocol": {
     "totaltext": ["none", "full"],
     "icdar2015": ["strong", "weak", "generic", "none"],
-    "ctw1500": ["none", "full"],
-    "ctw1500_word_spotting": false
+    "ctw1500": ["none", "full"]
   },
   "source_sha256": {
     "code/adet/modeling/model/detection_transformer.py": "fb631b8af2a80fce93ebfd77e667781713f3c701d728eae93a2353252a58398b",
