@@ -6,3 +6,6 @@ code/datasets
 *.pth
 *.pt
 *.zip
+*.tar
+*.tar.gz
+release_assets/

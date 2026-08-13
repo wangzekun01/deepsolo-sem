@@ -13,14 +13,24 @@ The semantic branch converts the detached visual character posterior to continuo
 | `code/` | Minimal DeepSolo/AdelaiDet snapshot and the final BiGRU-based VSAM + AMGFN implementation. |
 | `configs/` | One final-method configuration per benchmark. |
 | `evaluation/` | Prediction formatting, lexicon handling, and official-evaluator wrapper. |
-| `models/MODEL_ZOO.md` | Released main evaluation checkpoints and evaluation commands. |
+| `models/MODEL_ZOO.md` | Released evaluation checkpoints and training initializations. |
 | `environment/` | Tested Linux environment specification. |
+| `scripts/` | Corpus preparation, BiGRU pre-training, and downstream training entry points. |
 
 ## Main evaluation checkpoints
 
 The three main evaluation checkpoints are available as
 [DeepSolo-Sem_main_checkpoints.tar](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65).
 The Baidu Netdisk access code is `5g65`.
+
+## Training initializations
+
+The training archive,
+[DeepSolo-Sem_training_initializations.tar](https://pan.baidu.com/s/1EUjCY9d37xucsqi--S6qNw?pwd=8ewi),
+contains one merged dataset-specific initialization for Total-Text, ICDAR 2015,
+and CTW1500, plus standalone 38-class and 97-class BiGRU context states. The
+Baidu Netdisk access code is `8ewi`. File names and roles are listed in
+`models/MODEL_ZOO.md`.
 
 ## Scope and expected data
 
@@ -82,7 +92,51 @@ python evaluation/evaluate.py --dataset totaltext \
   --bridge-root "$DEEPSOLO_SEM_BRIDGE_ROOT"
 ```
 
-The evaluator reports `None`/`Full` for Total-Text, `Strong`/`Weak`/`Generic`/`None` for ICDAR 2015, and `None`/`Full` for CTW1500.  CTW1500 is evaluated with `word_spotting=False`, which is the manuscript protocol.
+The evaluator reports `None`/`Full` for Total-Text, `Strong`/`Weak`/`Generic`/`None` for ICDAR 2015, and `None`/`Full` for CTW1500.
+
+## Training
+
+The released configurations encode the manuscript settings: the final
+iteration budgets, mixed-precision training, the frozen BiGRU context encoder,
+and `LAMBDA_SEM=0.05`. Set the data root as above, extract
+`DeepSolo-Sem_training_initializations.tar`, and run, for example:
+
+```bash
+bash scripts/train_main.sh \
+  --dataset totaltext \
+  --init-checkpoint /path/to/train_init_totaltext.pth \
+  --seed 1 --num-gpus 8 \
+  --output-dir outputs/totaltext/run_1
+```
+
+Replace `totaltext` and the initialization path with `icdar2015` or `ctw1500`
+as appropriate. The final checkpoint is written to `model_final.pth`.
+
+The merged initialization already contains the frozen BiGRU state, so this
+additional step is not needed to train or evaluate the released method. To
+recreate a compatible 38-class BiGRU initialization from train-only,
+DeepSolo-format annotations, prepare a transcription corpus and pre-train it
+as follows:
+
+```bash
+python scripts/prepare_softchar_corpus.py \
+  --annotation-json /path/to/train_annotations.json \
+  --output data/softchar_train_38.json \
+  --num-classes 38 --blank-index 37 --sequence-length 25
+
+bash scripts/pretrain_bigru.sh \
+  --train-json data/softchar_train_38.json \
+  --base-checkpoint /path/to/train_init_totaltext.pth \
+  --output-dir outputs/bigru_38class \
+  --num-classes 38 --blank-index 37 --sequence-length 25 \
+  --mask-ratio 0.35
+```
+
+For a 97-class corpus, set `--num-classes 97 --blank-index 96
+--sequence-length 50 --max-position 64` in the pre-training command and
+provide a matching CTW1500-format annotation file and initialization. The
+pre-training script uses the remaining manuscript settings by default and
+selects the validation-best BiGRU state.
 
 ## Upstream code and data
 
