@@ -37,6 +37,7 @@ The tested environment is documented in [`environment/README.md`](environment/RE
 | CTW1500 | `configs/ctw1500.yaml` | `deepsolo_sem_ctw1500_iter3000.pth` | [Main checkpoints](https://pan.baidu.com/s/1yUCv1DTkxDk9lgYWVIImyQ?pwd=5g65) |
 
 The access code for `DeepSolo-Sem_main_checkpoints.tar` is `5g65`.
+For an exact reported-checkpoint evaluation, use the released final checkpoints.
 
 ### Training initializations
 
